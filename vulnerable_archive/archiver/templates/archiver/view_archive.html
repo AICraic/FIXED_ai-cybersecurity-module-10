@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}View Archive{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'archive_list' %}">Archives</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ archive.title|default:"Untitled" }}</li>
+            </ol>
+        </nav>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h1 class="display-5">{{ archive.title|default:"No Title" }}</h1>
+                <p class="text-muted">
+                    Source: <a href="{{ archive.url }}" target="_blank">{{ archive.url }}</a><br>
+                    Archived on: {{ archive.created_at }}<br>
+                    Owner: {{ archive.user.username }}
+                </p>
+
+                <hr>
+
+                <h3>Notes</h3>
+                <div class="alert alert-light border">
+                    {# SECURITY FIX: A05:2025 - Injection (Stored XSS) #}
+                    {# (was: {{ archive.notes|safe }} — rendered raw HTML/JS from user-supplied #}
+                    {#  notes directly into the DOM; <script> tags executed in every viewer's browser) #}
+                    {{ archive.notes }}
+                </div>
+
+                <hr>
+
+                <h3>Archived Content</h3>
+                <div class="border p-0 bg-white">
+                    {# SECURITY FIX: A05:2025 - Injection (Stored XSS) #}
+                    {# (was: {{ archive.content|safe }} — rendered arbitrary scripts from #}
+                    {#  fetched web pages directly into the DOM) #}
+                    {# Fix: render inside a sandboxed iframe — the sandbox attribute with no #}
+                    {# value tokens blocks all JS, plugins, form submission, and popups. #}
+                    {# Django auto-escapes archive.content into the srcdoc attribute value. #}
+                    <iframe sandbox
+                            srcdoc="{{ archive.content }}"
+                            style="width:100%; min-height:400px; border:none;"
+                            title="Archived page content (sandboxed)">
+                    </iframe>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'enrich_archive' archive.id %}" class="btn btn-info">Enrich with AI</a>
+                <a href="{% url 'edit_archive' archive.id %}" class="btn btn-warning">Edit</a>
+                <a href="{% url 'delete_archive' archive.id %}" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

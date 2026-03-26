@@ -1,0 +1,27 @@
+[project]
+name = "vulnerable-archive"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.0",
+    # SECURITY FIX: A03:2025 - Software Supply Chain Failures
+    # (was: langchain>=1.2.4 — open-ended constraint automatically installs any future
+    #  major version, including releases that may introduce vulnerabilities)
+    "langchain>=1.2.4,<2.0",
+    "langchain-community>=0.4.1,<1.0",
+    # SECURITY FIX: A03:2025 - Software Supply Chain Failures (same as above)
+    "ollama>=0.6.1,<1.0",
+    "pyjwt>=2.10.1",
+    "python-dotenv>=1.2.1",
+    # SECURITY FIX: A03:2025 - Software Supply Chain Failures
+    # (was: pyyaml==5.3 — vulnerable to CVE-2020-14343 (CVSS 9.8), arbitrary code
+    #  execution via yaml.load() without an explicit Loader; fixed in PyYAML 5.4)
+    "pyyaml>=6.0.1",
+    "requests>=2.32.5",
+    # SECURITY FIX: A02:2025 - Security Misconfiguration
+    # (was: no production WSGI server — the app relied on Django's development
+    #  runserver which is single-threaded and not hardened for production traffic)
+    "gunicorn>=21.2,<24.0",
+]

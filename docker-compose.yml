@@ -1,0 +1,40 @@
+services:
+  app-mod10:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_HOST=http://ollama-mod10:11434
+      # SECURITY FIX: A02:2025 - Security Misconfiguration / A04:2025 - Cryptographic Failures
+      # (was: SECRET_KEY hardcoded in settings.py with "django-insecure-" prefix)
+      # Change DJANGO_SECRET_KEY to a strong random value before any non-local deployment.
+      - DJANGO_SECRET_KEY=dev-secret-change-me-before-any-real-deployment-abc123
+      # SECURITY FIX: A02:2025 - Security Misconfiguration
+      # (was: DEBUG = True hardcoded — exposed stack traces and full settings to attackers)
+      # Set to False for staging/production.
+      - DJANGO_DEBUG=True
+      # SECURITY FIX: A02:2025 - Security Misconfiguration
+      # (was: ALLOWED_HOSTS = [] — accepted any Host header in debug mode)
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
+    volumes:
+      # Mount the notes directory to persist the database
+      - ./vulnerable_archive:/app/vulnerable_archive
+    # SECURITY FIX: A02:2025 - Security Misconfiguration
+    # (was: python manage.py runserver 0.0.0.0:8000 — development server, single-threaded,
+    #  no TLS, explicitly unsupported for production use by Django documentation)
+    command: gunicorn vulnerable_archive.wsgi:application --bind 0.0.0.0:8000 --workers 2
+
+
+  # For GPU instructions https://docs.ollama.com/docker
+  ollama-mod10:
+    image: ollama/ollama:0.13.1-rc0@sha256:661aa2ffcced839ac5d132c52ee6c7d609a601d821ed8e6a4e651fdff79c9c0a
+    # SECURITY FIX: A02:2025 - Security Misconfiguration
+    # (was: "11434:11434" — bound to 0.0.0.0, exposing the unauthenticated Ollama API
+    #  to any host that can reach the machine on port 11434)
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama # Persist models in a named volume
+
+volumes:
+  ollama_data:
